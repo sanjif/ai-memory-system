@@ -1,0 +1,23 @@
+-- Shared set-up for the pgTAP tests. Included with \ir; not a test file itself.
+-- One owner, two mapped clients (claude, chatgpt), one revoked client and one unmapped client id.
+
+\set owner_id '00000000-0000-4000-8000-00000000a11c'
+\set other_id '00000000-0000-4000-8000-0000000000b2'
+
+insert into auth.users (id, instance_id, aud, role, email, created_at, updated_at)
+values (:'owner_id', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'owner@example.test', now(), now()),
+       (:'other_id', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'other@example.test', now(), now());
+
+insert into public.oauth_clients (owner_id, client_id, actor, label, revoked_at) values
+  (:'owner_id', 'claude-test',  'claude',  'Claude (test)',  null),
+  (:'owner_id', 'chatgpt-test', 'chatgpt', 'ChatGPT (test)', null),
+  (:'owner_id', 'revoked-test', 'claude',  'Revoked (test)', now());
+
+-- Switch caller. Each expands to statements; use on a line of its own.
+\set as_admin   'reset role; reset request.jwt.claims;'
+\set as_user    'set local role authenticated; set local request.jwt.claims to ''{"sub":"00000000-0000-4000-8000-00000000a11c","role":"authenticated"}'';'
+\set as_claude  'set local role authenticated; set local request.jwt.claims to ''{"sub":"00000000-0000-4000-8000-00000000a11c","role":"authenticated","client_id":"claude-test"}'';'
+\set as_chatgpt 'set local role authenticated; set local request.jwt.claims to ''{"sub":"00000000-0000-4000-8000-00000000a11c","role":"authenticated","client_id":"chatgpt-test"}'';'
+\set as_revoked 'set local role authenticated; set local request.jwt.claims to ''{"sub":"00000000-0000-4000-8000-00000000a11c","role":"authenticated","client_id":"revoked-test"}'';'
+\set as_unmapped 'set local role authenticated; set local request.jwt.claims to ''{"sub":"00000000-0000-4000-8000-00000000a11c","role":"authenticated","client_id":"nobody-test"}'';'
+\set as_anon    'set local role anon; set local request.jwt.claims to ''{"role":"anon"}'';'
