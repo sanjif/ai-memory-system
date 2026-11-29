@@ -52,8 +52,34 @@ if (phase >= 1) {
   run('packages/db unit tests', 'pnpm -r test')
   check('no secret or service-role key in supabase/functions/mcp', noSecretKeyInMcp)
 }
+// The sign-in app holds only the publishable key (SPEC §9.1).
+const noSecretKeyInAuthApp = () => {
+  const hits = files('apps/auth')
+    .filter((f) => !f.includes('node_modules') && !f.includes('.next') && /\.(ts|tsx)$/.test(f))
+    .filter((f) => !f.includes('/tests/'))
+    .flatMap((f) =>
+      SECRET_PATTERNS.filter((re) => re.test(readFileSync(f, 'utf8'))).map((re) => `${f} matches ${re}`),
+    )
+  return hits.length ? hits.join('; ') : null
+}
+const exists = (path: string, what: string) => () => {
+  try {
+    statSync(path)
+    return null
+  } catch {
+    return `${what} not built yet (${path})`
+  }
+}
+
 if (phase >= 2) {
   run('MCP tests, including OAuth against the local stack', 'pnpm test:mcp')
+  run(
+    'sign-in app: Playwright (sign-in, consent, revoke, /api/tasks.md through the stock parser)',
+    'pnpm test:auth',
+  )
+  check('no secret or service-role key in apps/auth', noSecretKeyInAuthApp)
+  check('behavior spec and plugin (SPEC §7)', exists('packages/behavior-spec', 'packages/behavior-spec'))
+  check('parity script (SPEC §7.4)', exists('scripts/parity-test.ts', 'scripts/parity-test.ts'))
 }
 
 console.log('\n── results ──')
@@ -67,9 +93,12 @@ const hosted: Record<number, string[]> = {
     'Security and Performance Advisors: no ERROR; each WARN listed in docs/DECISIONS.md',
   ],
   2: [
-    'supabase config push --yes',
-    'supabase functions deploy mcp --yes',
-    'both assistants connected; then dynamic registration off',
+    'Vercel project ai-memory-auth deployed to production (two public env vars only)',
+    'Auth settings in the dashboard: Site URL + redirect URL, OAuth server on, email template (docs/RUNBOOK.md)',
+    'supabase functions deploy mcp (verify_jwt false), then a call with no token returns 401 with the discovery header',
+    'owner signs in once; new sign-ups off',
+    'both assistants connected through the consent page; whoami from each; then dynamic registration off',
+    'claude plugin validate; parity script (SPEC §7.4)',
   ],
 }
 console.log('\nHosted steps (after approval, not run by this script):')
