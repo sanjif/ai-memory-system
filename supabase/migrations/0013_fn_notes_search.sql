@@ -1,5 +1,10 @@
 -- 0013 — notes, ideas, links and search (SPEC §4.5)
 
+-- Load pgvector in this session first. On the hosted project the migration role is not a superuser,
+-- and `set hnsw.iterative_scan` on a function is refused while the parameter is still an unloaded
+-- placeholder (42501). Casting a vector loads the library and registers the real, user-settable GUC.
+select '[1]'::extensions.vector(1);
+
 create function private.get_note(p_id uuid)
 returns public.notes
 language plpgsql

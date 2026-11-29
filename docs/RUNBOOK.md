@@ -15,7 +15,9 @@ MCP Inspector: `npx -y @modelcontextprotocol/inspector`, Streamable HTTP, the UR
 
 Every command here changes the hosted project: get Sanji's approval first, then run with `--yes`. Never set `SUPABASE_YES`.
 
-- Not yet created. When it is, record the project ref, region and the MCP endpoint (`https://<ref>.supabase.co/functions/v1/mcp`) here.
+- Project: `ai-memory-system`, ref `cjxlhzvamamukbzhfyrh`, region `us-west-2`, org "Sanji's Personal Projects" (Pro).
+- API URL: `https://cjxlhzvamamukbzhfyrh.supabase.co`. MCP endpoint (once deployed): `https://cjxlhzvamamukbzhfyrh.supabase.co/functions/v1/mcp`.
+- Migration history: the first 17 were applied with the Supabase MCP connector, so the remote history has timestamp versions with the file names as names. Before the first `supabase db push` from the CLI, run `supabase migration list --remote`; if the CLI shows `0001`…`0017` as not applied, mark them applied with `supabase migration repair --status applied 0001 … 0017` (after approval) rather than pushing them again.
 - Signing keys must be asymmetric (ES256 or RS256); `withSupabase` rejects HS256 tokens.
 - Migrations: `supabase db push --remote --yes`, then `supabase migration list --remote`.
 - Config (OAuth server, `verify_jwt = false` for `mcp`): `supabase config push --yes`.

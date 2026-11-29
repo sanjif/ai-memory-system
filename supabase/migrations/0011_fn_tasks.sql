@@ -1,5 +1,10 @@
 -- 0011 — tasks and the clobber guard (SPEC §4.3)
 
+-- Load pgvector in this session first. On the hosted project the migration role is not a superuser,
+-- and `set hnsw.iterative_scan` on a function is refused while the parameter is still an unloaded
+-- placeholder (42501). Casting a vector loads the library and registers the real, user-settable GUC.
+select '[1]'::extensions.vector(1);
+
 -- P0-8: raise RECENT_EDIT_CONFLICT when another actor changed the row within the window.
 create function private.assert_not_recently_edited(p_table text, p_id uuid, p_actor text)
 returns void
