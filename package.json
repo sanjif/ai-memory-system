@@ -1,0 +1,32 @@
+{
+  "name": "ai-memory-system",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "gate": "tsx scripts/gate.ts",
+    "db:reset": "supabase db reset",
+    "test:db": "supabase test db",
+    "test": "pnpm -r test",
+    "test:mcp": "deno test --allow-all --config supabase/functions/mcp/deno.json supabase/functions/mcp/tests/",
+    "gen:types": "supabase gen types typescript > packages/db/src/database.types.ts && prettier --write packages/db/src/database.types.ts",
+    "sync:functions": "tsx scripts/sync-functions.ts",
+    "check:functions": "tsx scripts/sync-functions.ts --check",
+    "typecheck": "tsc -p packages/db --noEmit && deno check --config supabase/functions/mcp/deno.json supabase/functions/mcp/index.ts",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "deno": "2.9.6",
+    "eslint": "^9.39.0",
+    "prettier": "^3.6.2",
+    "supabase": "^3.4.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.0"
+  }
+}
