@@ -53,3 +53,12 @@ Running log: date, decision, reason. Newest last. Deviations from SPEC.md are ma
 - **Project.** `ai-memory-system`, ref `cjxlhzvamamukbzhfyrh`, Pro plan, region `us-west-2` (Sanji created it; the spec's default was `us-east-1`, which matters only for latency since dates use `preferences.timezone`).
 - **(deviation) Migrations applied through the Supabase MCP connector, not `supabase db push`.** The build environment cannot reach `*.supabase.co`, so each file was applied with `apply_migration` under its file name. The connector records timestamp versions (`20261129…`) rather than `0001`…`0017`; see RUNBOOK before the first `db push` from a machine with the CLI.
 - **pgvector GUC on the hosted project.** `create function … set hnsw.iterative_scan = strict_order` fails with 42501 on the hosted project (the migration role is not a superuser and the parameter is an unloaded placeholder). `0011` and `0013` now cast a vector first, which loads pgvector and registers the real, user-settable parameter. Local tests unchanged (635 pass).
+- **0016 applied by hand.** The connector's confirmation for `0016_fn_lifecycle` (it contains the log-purge `DELETE`s) timed out twice, so Sanji ran the file in the dashboard SQL editor. It was then recorded in `supabase_migrations.schema_migrations` as version `20261129210300`, between 0015 and 0017. The three functions exist, are security definer with `search_path = public, extensions`, and no API role can execute them.
+
+### Hosted checks (2026-11-29, after all 17 migrations)
+
+- Extensions: vector 0.8.2, pgmq 1.5.1, pg_cron 1.6.4, pg_net 0.20.4.
+- 13 public tables, all with RLS. `anon` has no table privileges; `authenticated` has no INSERT, UPDATE or DELETE on any table (checked with `has_table_privilege`).
+- Function privileges match `tests/02_function_privileges.sql` exactly: `authenticated` executes the 48 public functions and 4 private helpers on the allow-list; `anon` and `service_role` execute nothing in `public` or `private`.
+- Security advisor: no ERROR. WARN: lint 0029 on 26 security-definer write functions (expected, see above). INFO: lint 0008 (RLS enabled, no policy) on `app_settings` and `job_runs`, intended, since only definer functions read them.
+- Performance advisor: no ERROR or WARN. INFO: 40 unused indexes (the database is empty) and the Auth connection pool is absolute (10), not a percentage; revisit only if the instance size changes.
