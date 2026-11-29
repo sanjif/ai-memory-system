@@ -190,7 +190,8 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["https://127.0.0.1:3000"],
+    // SPEC §9.1: the sign-in app (apps/auth) runs at site_url; its email links return to /auth/callback.
+    "additional_redirect_urls": ["http://127.0.0.1:3000/**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -282,7 +283,19 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
+      // SPEC §9.1: email OTP. The sign-in email carries the code and the link; the hosted project
+      // needs the same template (Authentication → Emails → Magic Link, docs/RUNBOOK.md).
+      "template": {
+        // The owner's very first sign-in sends the confirmation email instead.
+        "confirmation": {
+          "subject": "Your AI Memory sign-in code",
+          "content_path": "./supabase/templates/magic-link.html",
+        },
+        "magic_link": {
+          "subject": "Your AI Memory sign-in code",
+          "content_path": "./supabase/templates/magic-link.html",
+        },
+      },
       // "template": {
       //   "invite": {
       //     "subject": "You have been invited",

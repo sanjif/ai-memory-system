@@ -3,3 +3,7 @@ supabase/functions/_shared/
 supabase/migrations/
 supabase/tests/
 SPEC.md
+apps/auth/next-env.d.ts
+apps/auth/.next/
+apps/auth/test-results/
+apps/auth/playwright-report/

@@ -15,9 +15,10 @@
     "gen:types": "supabase gen types typescript > packages/db/src/database.types.ts && prettier --write packages/db/src/database.types.ts",
     "sync:functions": "tsx scripts/sync-functions.ts",
     "check:functions": "tsx scripts/sync-functions.ts --check",
-    "typecheck": "tsc -p packages/db --noEmit && deno check --config supabase/functions/mcp/deno.json supabase/functions/mcp/index.ts",
-    "lint": "eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "typecheck": "tsc -p packages/db --noEmit && deno check --config supabase/functions/mcp/deno.json supabase/functions/mcp/index.ts && pnpm --filter @ai-memory/auth typecheck",
+    "lint": "eslint . && pnpm --filter @ai-memory/auth lint && prettier --check .",
+    "format": "prettier --write .",
+    "test:auth": "pnpm --filter @ai-memory/auth test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
