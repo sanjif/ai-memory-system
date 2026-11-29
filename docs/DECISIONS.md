@@ -62,3 +62,4 @@ Running log: date, decision, reason. Newest last. Deviations from SPEC.md are ma
 - Function privileges match `tests/02_function_privileges.sql` exactly: `authenticated` executes the 48 public functions and 4 private helpers on the allow-list; `anon` and `service_role` execute nothing in `public` or `private`.
 - Security advisor: no ERROR. WARN: lint 0029 on 26 security-definer write functions (expected, see above). INFO: lint 0008 (RLS enabled, no policy) on `app_settings` and `job_runs`, intended, since only definer functions read them.
 - Performance advisor: no ERROR or WARN. INFO: 40 unused indexes (the database is empty) and the Auth connection pool is absolute (10), not a percentage; revisit only if the instance size changes.
+- **JWT signing key.** Sanji confirmed the hosted project's current key is ECC (P-256), i.e. ES256, which the Supabase OAuth server and `@supabase/server` token verification need (2026-11-29).
