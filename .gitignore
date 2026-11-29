@@ -1,0 +1,21 @@
+# secrets
+.env*
+!.env.example
+
+# deps and builds
+node_modules
+.next
+dist
+!packages/behavior-spec/dist
+coverage
+*.tsbuildinfo
+
+# supabase
+supabase/.temp
+supabase/.branches
+
+# OS / editor
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
