@@ -7,3 +7,6 @@ apps/auth/next-env.d.ts
 apps/auth/.next/
 apps/auth/test-results/
 apps/auth/playwright-report/
+apps/auth/.open-next
+apps/auth/.wrangler
+apps/auth/cloudflare-env.d.ts

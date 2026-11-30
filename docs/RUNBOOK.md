@@ -33,12 +33,13 @@ Every command here changes the hosted project: get Sanji's approval first, then 
 - Config (OAuth server, `verify_jwt = false` for `mcp`): `supabase config push --yes`.
 - Function: `supabase functions deploy mcp --yes`. The consent page must already be live at the Auth Site URL.
 
-### Sign-in app on Vercel and Auth settings (Phase 2)
+### Sign-in app on Cloudflare Workers and Auth settings (Phase 2)
 
 Supabase Auth settings are changed in the dashboard (the CLI cannot reach the project from the build environment). Each is a hosted change: approval first.
 
-1. Vercel project `ai-memory-auth`: root directory `apps/auth`, Node 22+, env `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` only.
-2. Authentication → URL Configuration: Site URL = the Vercel production URL; add `<that URL>/**` to Redirect URLs.
+1. Cloudflare Worker `ai-memory-auth` (OpenNext adapter, `apps/auth/wrangler.jsonc`), deployed by Workers Builds from GitHub: Workers & Pages → Create → Import a repository → `sanjif/ai-memory-system`; project name `ai-memory-auth` (must match `name` in `wrangler.jsonc`); root directory `apps/auth`; build command `pnpm cf:build`; deploy command `pnpm exec opennextjs-cloudflare deploy`; build variable `NODE_VERSION=22`. The two public Supabase values are in `cf:build` and `wrangler.jsonc` `vars`; no secrets. From a machine with Cloudflare access, `pnpm --filter @ai-memory/auth cf:deploy` does the same after `wrangler login`.
+   - Preview locally on the Workers runtime: `opennextjs-cloudflare build` with `.env.local` loaded, then `wrangler dev --port 3000 --var NEXT_PUBLIC_SUPABASE_URL:… --var NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:…`; the Playwright suite reuses a server already on :3000.
+2. Authentication → URL Configuration: Site URL = the Worker's production URL (`https://ai-memory-auth.<subdomain>.workers.dev`); add `<that URL>/**` to Redirect URLs.
 3. Authentication → OAuth Server: enabled, Authorization Path `/oauth/consent`, dynamic registration on while connecting.
 4. Authentication → Emails: paste `supabase/templates/magic-link.html` into the Magic Link and Confirm signup templates (subject "Your AI Memory sign-in code") so the email carries a code.
 5. Sign in once on the app as the owner, then Authentication → Sign In / Providers: turn off "Allow new users to sign up".

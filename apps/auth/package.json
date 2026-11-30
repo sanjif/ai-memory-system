@@ -10,10 +10,14 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test",
-    "test": "vitest run"
+    "test": "vitest run",
+    "cf:build": "NEXT_PUBLIC_SUPABASE_URL=https://cjxlhzvamamukbzhfyrh.supabase.co NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_btnYpKdrRVzCb2uqJ-lPKQ_1xQoSsZH opennextjs-cloudflare build",
+    "cf:preview": "pnpm cf:build && opennextjs-cloudflare preview",
+    "cf:deploy": "pnpm cf:build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@ai-memory/db": "workspace:*",
+    "@opennextjs/cloudflare": "1.20.19",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "next": "16.4.6",
@@ -31,7 +35,8 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "vitest": "^4.0.10"
+    "vitest": "^4.0.10",
+    "wrangler": "4.169.1"
   },
   "engines": {
     "node": ">=22"

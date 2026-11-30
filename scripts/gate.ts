@@ -93,7 +93,7 @@ const hosted: Record<number, string[]> = {
     'Security and Performance Advisors: no ERROR; each WARN listed in docs/DECISIONS.md',
   ],
   2: [
-    'Vercel project ai-memory-auth deployed to production (two public env vars only)',
+    'Cloudflare Worker ai-memory-auth deployed (OpenNext; two public Supabase values only, no secrets)',
     'Auth settings in the dashboard: Site URL + redirect URL, OAuth server on, email template (docs/RUNBOOK.md)',
     'supabase functions deploy mcp (verify_jwt false), then a call with no token returns 401 with the discovery header',
     'owner signs in once; new sign-ups off',

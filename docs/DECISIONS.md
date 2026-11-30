@@ -101,3 +101,11 @@ Running log: date, decision, reason. Newest last. Deviations from SPEC.md are ma
 
 - Deployed `mcp` to cjxlhzvamamukbzhfyrh through the Supabase connector (`deploy_edge_function`), with Sanji's approval. Version 1, `verify_jwt` false (the function checks the caller's token itself). Files: `mcp/{deno.json,index.ts,server.ts,tools.ts}` and `_shared/{rpc,embedding,errors,schemas}.ts`. `database.types.ts` was left out because it is imported for types only; include it if a redeploy shows a missing-module error.
 - Checked 03:33Z: `GET /functions/v1/mcp/.well-known/oauth-protected-resource` → 200, resource `https://cjxlhzvamamukbzhfyrh.supabase.co/functions/v1/mcp`, authorization server `…/auth/v1`. `GET /functions/v1/mcp` with no token → 401 (function logs). Boot time 72 ms.
+
+### Sign-in app host: Cloudflare Workers instead of Vercel (2026-11-30)
+
+- Sanji chose Cloudflare. This replaces SPEC §9.1's "Vercel project": the app runs as the Worker `ai-memory-auth` through `@opennextjs/cloudflare` 1.20.19 (peer range `next >=16.4.5`) and `wrangler` 4.169.1. Versions checked on the npm registry on 2026-11-30; config follows the package's own templates (`templates/wrangler.jsonc`, `templates/open-next.config.ts`), since opennext.js.org and developers.cloudflare.com are not reachable from the build sandbox.
+- No R2 incremental cache, image binding or self-reference service: every route reads the session cookie and is dynamic, so there is nothing to cache.
+- `proxy.ts` runs as Node.js middleware, which OpenNext marks experimental on Cloudflare. It only refreshes the session cookie. The full Playwright suite (9 tests: sign-in by code and link, consent mapping, unknown and loopback hosts, the TASKS.md export, revoke) passes against `wrangler dev` (workerd) and the local Supabase stack.
+- `NEXT_PUBLIC_*` values are inlined at build time, so `cf:build` sets them, and `wrangler.jsonc` `vars` carries them at run time. Both are public (CLAUDE.md); no secret is in the Worker.
+- Deploys go through Cloudflare Workers Builds (Git import) because `api.cloudflare.com` is blocked from the cloud sandbox, so `wrangler deploy` cannot run here, and Workers Builds needs no API token outside Cloudflare.

@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The sign-in app (SPEC §9.1) on Cloudflare Workers through the OpenNext adapter.
+  "name": "ai-memory-auth",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "observability": { "enabled": true },
+  // Neither value is a secret. NEXT_PUBLIC_* is inlined at build time too (see the cf:build script).
+  "vars": {
+    "NEXT_PUBLIC_SUPABASE_URL": "https://cjxlhzvamamukbzhfyrh.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_btnYpKdrRVzCb2uqJ-lPKQ_1xQoSsZH",
+  },
+}
