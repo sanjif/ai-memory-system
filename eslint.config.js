@@ -8,6 +8,7 @@ export default tseslint.config(
       '**/dist/**',
       'supabase/functions/_shared/**',
       'packages/db/src/database.types.ts',
+      'apps/auth/**', // linted by its own Next.js config (apps/auth/eslint.config.mjs)
     ],
   },
   js.configs.recommended,
