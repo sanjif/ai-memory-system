@@ -58,3 +58,8 @@ Supabase Auth settings are changed in the dashboard (the CLI cannot reach the pr
 ## Changing a shared module
 
 Edit `packages/db/src`, then `pnpm sync:functions` (the gate runs `pnpm check:functions`). After a migration: `pnpm gen:types`, then `pnpm sync:functions`.
+
+## Hosted MCP endpoint
+
+- URL: `https://cjxlhzvamamukbzhfyrh.supabase.co/functions/v1/mcp` (deployed 2026-11-30, version 1).
+- Redeploy: `supabase functions deploy mcp --project-ref cjxlhzvamamukbzhfyrh --no-verify-jwt` after Sanji approves, or the Supabase connector's `deploy_edge_function` from a cloud session.

@@ -96,3 +96,8 @@ Running log: date, decision, reason. Newest last. Deviations from SPEC.md are ma
 - **Lint.** The root ESLint config ignores `apps/auth`; `pnpm lint` runs the app's own Next.js config, then Prettier over everything.
 - **Stock parser.** `scripts/stock-parser.ts` ports `parseTaskMarkdown` and `toMarkdown` from the stock productivity plugin's `dashboard.html` with the regexes unchanged. "Round-trips" is checked as: the four stock sections in order, every task line parsed, and parse → write → parse unchanged. (Text equality cannot hold: the stock writer bolds every title, and `export_tasks_md` writes Done items unbolded as SPEC §4.9 requires.)
 - **Local config.** `additional_redirect_urls` is now `http://127.0.0.1:3000/**` (the previous `https://127.0.0.1:3000` matched nothing), and the email templates above are wired in `supabase/config.jsonc`.
+
+### Hosted MCP deploy (2026-11-30)
+
+- Deployed `mcp` to cjxlhzvamamukbzhfyrh through the Supabase connector (`deploy_edge_function`), with Sanji's approval. Version 1, `verify_jwt` false (the function checks the caller's token itself). Files: `mcp/{deno.json,index.ts,server.ts,tools.ts}` and `_shared/{rpc,embedding,errors,schemas}.ts`. `database.types.ts` was left out because it is imported for types only; include it if a redeploy shows a missing-module error.
+- Checked 03:33Z: `GET /functions/v1/mcp/.well-known/oauth-protected-resource` → 200, resource `https://cjxlhzvamamukbzhfyrh.supabase.co/functions/v1/mcp`, authorization server `…/auth/v1`. `GET /functions/v1/mcp` with no token → 401 (function logs). Boot time 72 ms.
